@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Scramble: Pacing the Frontier</title><meta name="description" content="A facilitated crisis simulation of pacing the AI frontier before recursive self-improvement.">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--gold:#d4a72c;--red:#f85149;--green:#3fb950;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{padding:3rem 1.25rem 2rem;max-width:1080px;margin:auto}h1{font-family:Georgia,serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.2rem 0}
+.kicker{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;font-weight:700}.lede{font-size:1.15rem;color:var(--muted);max-width:760px}
+main{max-width:1080px;margin:auto;padding:0 1.25rem 4rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem}.card h3{margin-top:0}
+button{background:var(--gold);border:0;border-radius:999px;padding:.75rem 1.2rem;font-weight:700;cursor:pointer}button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:1rem 0}.meter{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem}
+.bar{height:10px;background:#21262d;border-radius:99px;overflow:hidden}.fill{height:100%;background:var(--blue);transition:width .4s}
+.choice{display:block;width:100%;text-align:left;margin:.6rem 0;background:#21262d;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:1rem}
+.choice:hover{border-color:var(--gold)}#game{display:none}.small{color:var(--muted);font-size:.92rem}footer{border-top:1px solid var(--line);padding:2rem 1.25rem;color:var(--muted);max-width:1080px;margin:auto}
+a{color:var(--blue)}@media print{button{display:none}body{background:#fff;color:#000}.card,.meter{background:#fff}}
+</style></head><body>
+<header><p class="kicker">Facilitated crisis simulation · 90–150 minutes · 8–15 players</p>
+<h1>The Scramble:<br>Pacing the Frontier</h1>
+<p class="lede">Thirteen days. Incomplete intelligence. Frontier labs, China, and a President who wants answers before recursive self-improvement slips beyond correction. Can your room buy time without losing the lead, trust, or control?</p>
+<button onclick="start()">Start the scramble</button> <button class="secondary" onclick="document.getElementById('roles').scrollIntoView()">Assign roles first</button>
+<p class="small">Fictional scenario for learning. Inspired by Peter Wildeford's “The Scramble: getting in position to pace the frontier” in <em>The Power Law</em> (20 Aug 2026). No text copied; all injects original.</p></header>
+<main>
+<section id="game" class="card"><p class="kicker" id="day"></p><h2 id="title"></h2><p id="inject"></p>
+<div class="meters" id="meters"></div><div id="choices"></div><p id="log" class="small"></p></section>
+
+<section id="roles"><h2>Roles</h2><div class="grid" id="roleGrid"></div></section>
+<section><h2>How it works</h2><div class="grid">
+<div class="card"><h3>1. Scramble</h3><p>Days 1–4. Establish facts, define recursive self-improvement, decide what pacing means before anyone signs anything.</p></div>
+<div class="card"><h3>2. Interim deal</h3><p>Days 5–9. Pacing Charter, verification with tools you have, carrots and sticks for China, graceful exit.</p></div>
+<div class="card"><h3>3. Durable path</h3><p>Days 10–13. Congress, allies, inspection protocols, safety research during pacing, conditions to resume.</p></div>
+<div class="card"><h3>Scoring</h3><p>Trust, Lead preserved, Verification quality, and Loss-of-control risk. No single win number: debrief the trade-offs.</p></div>
+</div></section>
+<section class="card"><h2>Debrief questions</h2><ol>
+<li>What evidence would actually trigger a scramble, before it is too late?</li>
+<li>Where did your definition of recursive self-improvement break?</li>
+<li>Which verification could a government trust on day one?</li>
+<li>What was China's best alternative to a deal, and yours?</li>
+<li>What should be built in Phase 0, before any crisis?</li></ol>
+<button class="secondary" onclick="window.print()">Print / save debrief</button></section>
+</main>
+<footer>Built by Suhaimi Bin Zainal Shah · AI Benar Advisory · <a href="https://aibenar.dev">aibenar.dev</a> · Evidence-based, cite or stay silent.</footer>
+<script>
+const roles=[["President","Decides, owns risk, asks what happens if we wait"],["National Security Advisor","Runs the room, forces options and deadlines"],["Intelligence Director","Owns uncertainty, sources, China assessment"],["Frontier Lab CEO A","Speed, talent, competitor pressure"],["Frontier Lab CEO B","Safety case, model security, charter terms"],["Verification Lead","Compute accounting, inspections, satellites, export data"],["China Envoy","BATNA, carrots, sticks, trust conditions"],["Congress / Public Voice","Legitimacy, law, panic, markets"],["Safety Research Lead","Alignment time bought, evals, control measures"],["Allied Ambassador","Coalition, standards, shared verification"]];
+document.getElementById('roleGrid').innerHTML=roles.map(r=>`<div class="card"><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
+let s={Trust:50,Lead:60,Verification:30,Risk:55},i=0,log=[];
+const rounds=[
+["Day 1 — The summons","Eval results suggest a model can automate much of AI R&D. Intelligence is fragmentary. Labs disagree in public.",[["Convene ExComm, demand options in 24h",[8,-2,5,-5]],["Wait for confirmation before acting",[-6,4,-3,10]],["Announce a pause immediately",[-10,-12,0,-12]]]],
+["Day 3 — Define the line","Recursive self-improvement is a spectrum. Labs claim partial automation already. 99% automation would evade a binary ban.",[["Define thresholds by capability + compute + autonomy",[6,0,10,-8]],["Ban full automation only",[2,3,-4,8]],["Let each lab define it",[-8,5,-10,12]]]],
+["Day 5 — Pacing Charter","Labs will sign if rivals are verified. Voluntary, with carrots and sticks. Model security and eval access are contested.",[["Mutual verification + government inspection",[10,-4,14,-10]],["Voluntary pledge, self-report only",[3,2,-6,6]],["Compel by executive order, no consultation",[-9,-6,6,-6]]]],
+["Day 7 — China","Beijing denies a hidden data centre. Satellite thermal signals are ambiguous. Distillation may close the gap.",[["Offer interim deal: inspections, chip accounting, exit clause",[8,-5,12,-9]],["Slow unilaterally, hope Beijing follows",[-4,-15,0,-4]],["Threaten disruption, no deal channel",[-12,3,-5,14]]]],
+["Day 9 — Verification you have","Cryptographic proof will take months. Spies, satellites, inspectors and export data exist now.",[["Deploy scrappy verification, build fancy later",[7,-2,13,-8]],["Wait for high-assurance hardware mechanisms",[-5,2,-8,11]],["Trust lab attestations alone",[0,4,-12,10]]]],
+["Day 11 — Time bought","Interim deal holds, barely. Safety teams want compute redirected. Compute stockpiles grow: overhang risk.",[["Redirect compute to safety + cap stockpiles",[6,-3,8,-10]],["Stop all usage, safety included",[2,-8,2,-5]],["Resume racing, deal was theatre",[-14,8,-8,16]]]],
+["Day 13 — Durable or exit","Congress, allies and press demand terms. Who signs off resumption, and what prevents capture?",[["Publish criteria, sunset, independent review",[12,-2,10,-9]],["Secret deal, trust the room",[-11,2,0,7]],["Extend indefinitely, no exit",[-7,-10,4,-6]]]]];
+function meters(){document.getElementById('meters').innerHTML=Object.entries(s).map(([k,v])=>`<div class="meter"><strong>${k}: ${v}</strong><div class="bar"><div class="fill" style="width:${Math.max(0,Math.min(100,v))}%;background:${k=='Risk'?'var(--red)':'var(--blue)'}"></div></div></div>`).join('')}
+function render(){const r=rounds[i];document.getElementById('day').textContent=`Round ${i+1} of ${rounds.length}`;document.getElementById('title').textContent=r[0];document.getElementById('inject').textContent=r[1];meters();
+document.getElementById('choices').innerHTML=r[2].map((c,j)=>`<button class="choice" onclick="choose(${j})">${c[0]}</button>`).join('');
+document.getElementById('log').textContent=log.join(' · ')}
+function choose(j){const c=rounds[i][2][j];['Trust','Lead','Verification','Risk'].forEach((k,n)=>s[k]=Math.max(0,Math.min(100,s[k]+c[1][n])));log.push(rounds[i][0]+': '+c[0]);i++;
+if(i>=rounds.length){document.getElementById('title').textContent='Debrief: did you buy time worth having?';document.getElementById('inject').textContent='Compare meters, revisit definitions, BATNAs, verification trust, and Phase 0 work. No score settles whether pacing was right.';document.getElementById('choices').innerHTML='<button onclick="location.reload()">Run again</button>';meters();document.getElementById('log').textContent=log.join(' · ');return}render()}
+function start(){document.getElementById('game').style.display='block';render();document.getElementById('game').scrollIntoView()}
+</script></body></html>
