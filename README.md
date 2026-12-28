@@ -1,12 +1,12 @@
 # The Scramble: Pacing the Frontier
 
-A facilitated crisis simulation of pacing the AI frontier: 15 decision makers, incomplete intelligence, frontier labs and China, 13 days to an interim deal before recursive self-improvement. Facilitated, evidence based, no improvised facts.
+A facilitated crisis simulation of pacing the AI frontier: 10 roles for 8 to 15 players, incomplete intelligence, frontier labs and China, 13 days to an interim deal before recursive self-improvement. Facilitated, evidence based, no improvised facts.
 
-**Play:** enable GitHub Pages from `main` / root, or open `index.html` locally. Static, no dependencies, no tracking, no data collection.
+**Play:** enable GitHub Pages from `main` / root, or open `index.html` locally. Static, no dependencies, no tracking, no data collection. Keep `index.html` and `game.js` in the same folder.
 
 ## Inspiration and credit
 
-Inspired by Peter Wildeford, “The Scramble: getting in position to pace the frontier”, *The Power Law*, 20 August 2026. The simulation credits that framing — scramble, interim deal, durable deal, safe superintelligence — and does not copy its text. All roles, injects and choices here are original and fictional.
+Inspired by Peter Wildeford, “The Scramble: getting in position to pace the frontier”, *The Power Law*, 20 August 2026. The simulation credits that framing (scramble, interim deal, durable deal, safe superintelligence) and does not copy its text. All roles, injects and choices here are original and fictional.
 
 ## Why this helps the critical AI safety space
 
@@ -15,7 +15,7 @@ AI safety governance is often discussed as treaty design or principles. A crisis
 It helps participants:
 
 - practise Phase 0 preparedness: definitions, memos, toolkits and inspection options built before a scramble;
-- separate verification a government can trust on day one — intelligence, satellites, inspectors, export and compute accounting — from high-assurance mechanisms that take months;
+- separate verification a government can trust on day one (intelligence, satellites, inspectors, export and compute accounting) from high-assurance mechanisms that take months;
 - surface trade-offs between trust, lead preserved, verification quality and loss-of-control risk, instead of hiding them behind a single score;
 - rehearse BATNAs, carrots and sticks, graceful exit and resumption criteria, so pacing is incentive-aligned rather than captured;
 - connect technical safety, evaluations, model security and AI control to diplomacy, law and state capacity.
@@ -33,14 +33,22 @@ It helps participants:
 
 ## Mechanics
 
-- **Players:** 8–15, facilitator plus roles: President, National Security Advisor, Intelligence Director, two frontier lab CEOs, Verification Lead, China Envoy, Congress/Public Voice, Safety Research Lead, Allied Ambassador. Double roles for smaller groups.
-- **Time:** 90–150 minutes. Seven rounds, Days 1–13.
+- **Players:** 10 roles for 8 to 15 players, plus a facilitator: President, National Security Advisor, Intelligence Director, two frontier lab CEOs, Verification Lead, China Envoy, Congress/Public Voice, Safety Research Lead, Allied Ambassador. Smaller groups double up roles. Larger groups share them.
+- **Time:** 90 to 150 minutes. Seven rounds, Days 1 to 13.
 - **Rounds:** summons, define the line, Pacing Charter, China, verification you have, time bought, durable deal or exit.
-- **Injects:** original fictional injects in `index.html`; facilitator may add sourced inject cards, clearly labelled fact, assessment or rumour.
-- **Scoring:** Trust, Lead preserved, Verification quality, Loss-of-control risk. Meters move with choices; debrief trade-offs, do not crown a winner by total.
+- **Injects:** original fictional injects in `game.js`; facilitator may add sourced inject cards, clearly labelled fact, assessment or rumour.
+- **Scoring:** Trust, Lead preserved, Verification quality, Loss-of-control risk. Meters move with choices, and each effect is shown after the choice. The effects are invented for the game. Debrief trade-offs, do not crown a winner by total.
+- **Seed:** options appear in an order set by a seed shown on the page. Use the same seed to give two groups the same order.
+- **Undo and refresh:** the last choice can be undone. A refresh returns to the same round. The game is kept in the browser tab only.
+- **Verification toolkit:** eight cards on what each checking method can detect and what it misses, from [Baker and others, July 2025](https://arxiv.org/abs/2507.15916). Gaps in the source are marked "unknown".
+- **Compute calculator:** estimates the computing used by a training run, and the most chips a site's power could run. It gives ranges and shows which input matters most.
 - **Debrief:** trigger evidence, definition failure, day-one verification, BATNAs, Phase 0 build list. Print/save from the page.
 
 See `FACILITATOR.md` for running order, timing and ground rules.
+
+## Tests
+
+Run `node --test`. It plays all 2,187 possible games, checks that no option beats another on every meter, and checks the calculator against worked examples.
 
 ## Ground rules
 
