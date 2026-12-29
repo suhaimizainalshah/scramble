@@ -24,8 +24,11 @@ const agentModel = (role, agentIndex) => roleModels[role] || models[agentIndex %
 
 async function ask(role, prompt, seed, agentIndex=0) {
   if (mock) return role === 'President' ? '{"choice":0,"reason":"Mock choice for plumbing test."}' : `${role} mock position: prefer verification, name uncertainty, protect legitimacy.`;
-  const res = await fetch(`${host}/api/chat`, {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
-    model: agentModel(role, agentIndex), stream:false,
+  let lastError;
+  for(let attempt=1;attempt<=2;attempt++){
+   try{
+  const res = await fetch(`${host}/api/chat`, {method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(Number(args.timeout||600000)),body:JSON.stringify({
+    model: agentModel(role, agentIndex), stream:false, keep_alive:'30m',
     options:{temperature:Number(args.temperature||0.7),seed},
     messages:[
       {role:'system',content:`You are the ${role} in a fictional AI crisis simulation. Be concise. Do not invent real intelligence. Name uncertainty. Argue from your role incentives.`},
@@ -33,6 +36,9 @@ async function ask(role, prompt, seed, agentIndex=0) {
     ]})});
   if(!res.ok) throw new Error(`Ollama ${res.status}: ${await res.text()}`);
   return (await res.json()).message.content.trim();
+   }catch(e){ lastError=e; console.log(`Ollama attempt ${attempt} failed for ${role}: ${e.message}. ${attempt<2?'Retrying once...':''}`); }
+  }
+  throw new Error(`Ollama did not answer for ${role}. Check Ollama is running, model is pulled, and try one model or fewer runs. Cause: ${lastError?.cause?.message||lastError?.message}`);
 }
 function parseChoice(text, n) {
   const m = text.match(/\{[\s\S]*\}/); if(m){try{const j=JSON.parse(m[0]); if(Number.isInteger(j.choice)&&j.choice>=0&&j.choice<n) return j;}catch{}}
@@ -53,7 +59,7 @@ for(let run=1;run<=runs;run++){
     for(const role of roles.filter(x=>x!=='President')){
       for(let a=0;a<agentsPerRole;a++){
         const label = agentsPerRole>1 ? `${role} ${String.fromCharCode(65+a)}` : role;
-        const text=await ask(role,`Round: ${round.title}\nInject: ${round.inject}\nMeters: ${state}\nOptions:\n${options}\nYou are agent ${a+1} of ${agentsPerRole} playing ${role}. Give your position in 90 words or fewer. End with your preferred option number.`,seed+r*10+a,a);
+        console.log(`run ${run} ${round.title}: ${label} (${agentModel(role,a)}) thinking...`); const text=await ask(role,`Round: ${round.title}\nInject: ${round.inject}\nMeters: ${state}\nOptions:\n${options}\nYou are agent ${a+1} of ${agentsPerRole} playing ${role}. Give your position in 90 words or fewer. End with your preferred option number.`,seed+r*10+a,a);
         statements.push({role,label,agent:a+1,model:agentModel(role,a),text});
       }
     }
