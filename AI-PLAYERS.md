@@ -8,7 +8,7 @@ Run The Scramble with local AI role-players through Ollama. The deterministic ga
 cd C:\Users\suhai\Repos\scramble
 ollama serve
 node tools/ai-players.mjs --mock --runs 1
-node tools/ai-players.mjs --model qwen3.5:9b --runs 3 --seed 1000
+node tools/ai-players.mjs --models qwen3.5:9b,gemma4:e4b --agents-per-role 2 --runs 3 --seed 1000
 ```
 
 If Ollama is already running, skip `ollama serve`.
@@ -21,6 +21,8 @@ If Ollama is already running, skip `ollama serve`.
 - `--roles "President,Intelligence Director,Frontier Lab CEO,Verification Lead,China Envoy"` changes the cast.
 - `--role-models "President=qwen3.5:9b,China Envoy=gemma4:e4b"` mixes local models by role.
 - `--out runs` changes the log folder.
+- `--agents-per-role 2` gives every role two agents. Advisers both speak. Both President agents vote; Agent A breaks disagreement and the split is logged.
+- `--models qwen3.5:9b,gemma4:e4b` cycles models across agents, so Agent A and B differ.
 - `--mock` tests plumbing without calling a model.
 
 ## Outputs

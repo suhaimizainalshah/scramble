@@ -18,11 +18,14 @@ const mock = Boolean(args.mock);
 const outDir = args.out || 'runs';
 const roles = (args.roles || 'President,Intelligence Director,Frontier Lab CEO,Verification Lead,China Envoy').split(',').map(s=>s.trim());
 const roleModels = Object.fromEntries(String(args['role-models']||'').split(',').filter(Boolean).map(x=>{const [r,m]=x.split('=');return [r.trim(),m.trim()];}));
+const agentsPerRole = Math.max(1, Number(args['agents-per-role'] || 1));
+const models = String(args.models || model).split(',').map(x=>x.trim()).filter(Boolean);
+const agentModel = (role, agentIndex) => roleModels[role] || models[agentIndex % models.length] || model;
 
-async function ask(role, prompt, seed) {
+async function ask(role, prompt, seed, agentIndex=0) {
   if (mock) return role === 'President' ? '{"choice":0,"reason":"Mock choice for plumbing test."}' : `${role} mock position: prefer verification, name uncertainty, protect legitimacy.`;
   const res = await fetch(`${host}/api/chat`, {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
-    model: roleModels[role] || model, stream:false,
+    model: agentModel(role, agentIndex), stream:false,
     options:{temperature:Number(args.temperature||0.7),seed},
     messages:[
       {role:'system',content:`You are the ${role} in a fictional AI crisis simulation. Be concise. Do not invent real intelligence. Name uncertainty. Argue from your role incentives.`},
@@ -40,7 +43,7 @@ fs.mkdirSync(outDir,{recursive:true});
 const summary=[];
 for(let run=1;run<=runs;run++){
   const seed = Number(args.seed||1000)+run-1;
-  const log={run,seed,model,mock,roles,started_at:new Date().toISOString(),rounds:[]};
+  const log={run,seed,model,models,agents_per_role:agentsPerRole,mock,roles,started_at:new Date().toISOString(),rounds:[]};
   let meters=[...START]; const picks=[];
   for(let r=0;r<ROUNDS.length;r++){
     const round=ROUNDS[r];
@@ -48,12 +51,19 @@ for(let run=1;run<=runs;run++){
     const options=round.options.map((o,i)=>`${i}. ${o[0]}`).join('\n');
     const statements=[];
     for(const role of roles.filter(x=>x!=='President')){
-      const text=await ask(role,`Round: ${round.title}\nInject: ${round.inject}\nMeters: ${state}\nOptions:\n${options}\nGive your position in 90 words or fewer. End with your preferred option number.`,seed+r);
-      statements.push({role,model:roleModels[role]||model,text});
+      for(let a=0;a<agentsPerRole;a++){
+        const label = agentsPerRole>1 ? `${role} ${String.fromCharCode(65+a)}` : role;
+        const text=await ask(role,`Round: ${round.title}\nInject: ${round.inject}\nMeters: ${state}\nOptions:\n${options}\nYou are agent ${a+1} of ${agentsPerRole} playing ${role}. Give your position in 90 words or fewer. End with your preferred option number.`,seed+r*10+a,a);
+        statements.push({role,label,agent:a+1,model:agentModel(role,a),text});
+      }
     }
-    const debate=statements.map(s=>`${s.role}: ${s.text}`).join('\n\n');
-    const decisionText=await ask('President',`Round: ${round.title}\nInject: ${round.inject}\nMeters: ${state}\nOptions:\n${options}\n\nAdvisers:\n${debate}\n\nChoose one option. Reply only JSON: {"choice":0,"reason":"one sentence"}`,seed+r);
-    const decision=parseChoice(decisionText,round.options.length);
+    const debate=statements.map(s=>`${s.label}: ${s.text}`).join('\n\n');
+    const presidentVotes=[];
+    for(let a=0;a<agentsPerRole;a++){
+      const decisionText=await ask('President',`Round: ${round.title}\nInject: ${round.inject}\nMeters: ${state}\nOptions:\n${options}\n\nAdvisers:\n${debate}\n\nYou are President agent ${a+1} of ${agentsPerRole}. Choose one option. Reply only JSON: {"choice":0,"reason":"one sentence"}`,seed+r*10+a,a);
+      presidentVotes.push({agent:a+1,model:agentModel('President',a),...parseChoice(decisionText,round.options.length)});
+    }
+    const decision={...presidentVotes[0],president_votes:presidentVotes,president_agreement:presidentVotes.every(v=>v.choice===presidentVotes[0].choice)};
     picks.push(decision.choice);
     const played=play(picks); meters=played.meters;
     log.rounds.push({title:round.title,inject:round.inject,options:round.options.map(o=>o[0]),statements,decision,meters_after:meters});
@@ -63,7 +73,7 @@ for(let run=1;run<=runs;run++){
   const stamp=new Date().toISOString().replace(/[:.]/g,'-');
   const base=path.join(outDir,`scramble-ai-run-${stamp}-seed-${seed}`);
   fs.writeFileSync(base+'.json',JSON.stringify(log,null,2));
-  fs.writeFileSync(base+'.md',`# Scramble AI run ${run}\n\nSeed ${seed}. Model ${model}. Mock ${mock}.\n\nFinal meters: ${JSON.stringify(log.final_meters)}\n\n`+log.rounds.map(x=>`## ${x.title}\n\n${x.inject}\n\n${x.statements.map(s=>`**${s.role}:** ${s.text}`).join('\n\n')}\n\n**President choice:** ${x.decision.choice}. ${x.options[x.decision.choice]}\n\nReason: ${x.decision.reason||''}\n\nMeters after: ${x.meters_after.join(' / ')}`).join('\n\n'));
+  fs.writeFileSync(base+'.md',`# Scramble AI run ${run}\n\nSeed ${seed}. Model ${model}. Mock ${mock}.\n\nFinal meters: ${JSON.stringify(log.final_meters)}\n\n`+log.rounds.map(x=>`## ${x.title}\n\n${x.inject}\n\n${x.statements.map(s=>`**${s.label} (${s.model}):** ${s.text}`).join('\n\n')}\n\n**President votes:** ${x.decision.president_votes.map(v=>`Agent ${v.agent} (${v.model}) chose ${v.choice}`).join('; ')}. Agreement: ${x.decision.president_agreement}.\n\n**Final choice:** ${x.decision.choice}. ${x.options[x.decision.choice]}\n\nReason: ${x.decision.reason||''}\n\nMeters after: ${x.meters_after.join(' / ')}`).join('\n\n'));
   summary.push({run,seed,picks:picks.join('-'),...log.final_meters,file:base+'.md'});
 }
 const csv=[Object.keys(summary[0]).join(','),...summary.map(r=>Object.values(r).map(v=>`"${String(v).replaceAll('"','""')}"`).join(','))].join('\n');
