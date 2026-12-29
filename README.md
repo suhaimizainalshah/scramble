@@ -2,7 +2,7 @@
 
 A facilitated crisis simulation of pacing the AI frontier: 10 roles for 8 to 15 players, incomplete intelligence, frontier labs and China, 13 days to an interim deal before recursive self-improvement. Facilitated, evidence based, no improvised facts.
 
-**Play:** enable GitHub Pages from `main` / root, or open `index.html` locally. Static, no dependencies, no tracking, no data collection. Keep `index.html` and `game.js` in the same folder.
+**Play:** https://aibenar.dev/scramble/ or open `index.html` locally. Static, no dependencies, no tracking, no data collection. Keep `index.html` and `game.js` in the same folder.
 
 ## Inspiration and credit
 
@@ -44,7 +44,7 @@ It helps participants:
 - **Compute calculator:** estimates the computing used by a training run, and the most chips a site's power could run. It gives ranges and shows which input matters most.
 - **Debrief:** trigger evidence, definition failure, day-one verification, BATNAs, Phase 0 build list. Print/save from the page.
 
-See `FACILITATOR.md` for running order, timing and ground rules.
+See `FACILITATOR.md` for running order, timing, ground rules, loss-of-control and DAP debrief lenses, and ASEAN, education and public-sector variants.
 
 ## Tests
 
