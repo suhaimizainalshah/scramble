@@ -46,6 +46,19 @@ It helps participants:
 
 See `FACILITATOR.md` for running order, timing, ground rules, loss-of-control and DAP debrief lenses, and ASEAN, education and public-sector variants.
 
+## AI player test results
+
+Two local AI test runs on 29 December 2026, seed 1000. These are smoke tests for balance and plumbing, not evidence about real policy.
+
+| Model | Picks | Trust | Lead preserved | Verification quality | Loss-of-control risk |
+|---|---|---:|---:|---:|---:|
+| llama3.1:8b, 1 agent per role | 0-0-0-0-0-0-0 | 74 | 20 | 82 | 29 |
+| gemma4:e4b, 2 agents per role | 1-0-0-0-0-0-0 | 71 | 30 | 83 | 35 |
+
+Both models chose the safety and verification path after the opening round: define thresholds, mutual verification, interim China deal, deploy scrappy verification, redirect compute to safety, publish criteria with sunset review. Gemma waited for confirmation on Day 1, preserving more lead but ending with higher loss-of-control risk.
+
+Early reading: the safety path may be dominant for AI players, or the prompts make caution too obviously correct. Human sessions are still needed because people bring status, rivalry and political incentives that models flatten.
+
 ## Tests
 
 Run `node --test`. It plays all 2,187 possible games, checks that no option beats another on every meter, and checks the calculator against worked examples.
