@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Scramble: Pacing the Frontier</title><meta name="description" content="A facilitated crisis simulation of pacing the AI frontier before recursive self-improvement.">
 <style>
-:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--gold:#d4a72c;--red:#f85149;--green:#3fb950;--blue:#58a6ff}
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--gold:#d4a72c;--red:#f85149;--green:#3fb950;--blue:#58a6ff}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
 header{padding:3rem 1.25rem 2rem;max-width:1080px;margin:auto}h1{font-family:Georgia,serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.2rem 0}
 .kicker{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;font-weight:700}.lede{font-size:1.15rem;color:var(--muted);max-width:760px}
@@ -23,8 +23,15 @@ fieldset{border:1px solid var(--line);border-radius:12px;padding:.8rem;margin:0;
 @media (max-width:600px){thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:.4rem 0}td{display:block;border:0;padding:.15rem 0}td:first-child{font-weight:700}}
 @media print{:root{--bg:#fff;--panel:#fff;--text:#000;--muted:#333;--gold:#5c4500;--blue:#0b4fa3;--line:#999}button,.seed,.noprint{display:none!important}.card,.meter{break-inside:avoid}#game{break-inside:auto}h2,h3{break-after:avoid}.bar{border:1px solid #999}.fill,.bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}.bar{background:#fff}input{background:#fff}}
 
+
+html[data-theme="light"]{color-scheme:light;--bg:#f7f8f6;--panel:#ffffff;--line:#b9c4bd;--text:#14201c;--muted:#43534c;--gold:#7a5600;--red:#b42318;--green:#137333;--blue:#0b4fa3}
+html[data-theme="light"] .choice,html[data-theme="light"] input{background:#eef3f0}
+.jump{position:fixed;right:16px;z-index:40;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#ffffff;color:#10231c;border:2px solid #10231c;box-shadow:0 6px 20px -8px rgba(0,0,0,.45);cursor:pointer;padding:0}
+.jump:hover{background:#dff3e8;color:#071711}.jump:focus-visible{outline:3px solid #f2b33d;outline-offset:3px}
+#jumpDown{bottom:72px}#jumpUp{bottom:16px}.theme-toggle{position:fixed;top:16px;right:16px;z-index:40;background:#ffffff;color:#10231c;border:2px solid #10231c}
+@media print{.jump,.theme-toggle{display:none!important}}
 </style></head><body>
-<header><p class="kicker">Facilitated crisis simulation · 90 to 150 minutes · 10 roles for 8 to 15 players</p>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">Light mode</button><header><p class="kicker">Facilitated crisis simulation · 90 to 150 minutes · 10 roles for 8 to 15 players</p>
 <h1>The Scramble:<br>Pacing the Frontier</h1>
 <p class="lede">Thirteen days. Incomplete intelligence. Frontier labs, China, and a President who wants answers before recursive self-improvement slips beyond correction. Can your room buy time without losing the lead, trust, or control?</p>
 <button onclick="start()">Start the scramble</button> <button class="secondary" onclick="document.getElementById('roles').scrollIntoView()">Assign roles first</button>
@@ -64,7 +71,7 @@ fieldset{border:1px solid var(--line);border-radius:12px;padding:.8rem;margin:0;
 <button class="secondary" onclick="window.print()">Print / save debrief</button></section>
 </main>
 <footer>Built by Suhaimi Bin Zainal Shah · AI Benar Advisory · <a href="https://aibenar.dev">aibenar.dev</a> · Evidence-based, cite or stay silent.</footer>
-<script src="game.js"></script>
+<button class="jump" id="jumpDown" type="button" aria-label="Jump to bottom" title="Jump to bottom"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button><button class="jump" id="jumpUp" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><script src="game.js"></script>
 <script>
 const roles=[["President","Decides, owns risk, asks what happens if we wait"],["National Security Advisor","Runs the room, forces options and deadlines"],["Intelligence Director","Owns uncertainty, sources, China assessment"],["Frontier Lab CEO A","Speed, talent, competitor pressure"],["Frontier Lab CEO B","Safety case, model security, charter terms"],["Verification Lead","Compute accounting, inspections, satellites, export data"],["China Envoy","BATNA, carrots, sticks, trust conditions"],["Congress / Public Voice","Legitimacy, law, panic, markets"],["Safety Research Lead","Alignment time bought, evals, control measures"],["Allied Ambassador","Coalition, standards, shared verification"]];
 document.getElementById('roleGrid').innerHTML=roles.map(r=>`<div class="card"><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
@@ -130,4 +137,4 @@ show('siteOut',()=>{const v=readRange(siteFields),[low,high]=chipCeiling(v);let 
 try{const c=readRange(runFields).chips;claim=`<p>${c[0]>high?`The site could not power even the lowest number in part 1 (${num(c[0])}).`:c[1]<=low?`Power does not rule out any number in part 1 (${num(c[0])} to ${num(c[1])}).`:`Power alone cannot settle the claim in part 1 (${num(c[0])} to ${num(c[1])}).`}</p>`}catch{}
 return `<p class="result">At most about ${num(+low.toPrecision(2))} to ${num(+high.toPrecision(2))} chips</p>${claim}<p>${widest(v,siteFields)}</p>`})}
 $('calc').addEventListener('input',calculate);$('calc').addEventListener('submit',e=>e.preventDefault());calculate();
-</script></body></html>
+</script><script>(function(){var root=document.documentElement,b=document.getElementById('themeToggle');function sync(){var light=root.dataset.theme==='light';b.textContent=light?'Dark mode':'Light mode';b.setAttribute('aria-pressed',String(light));}try{var saved=localStorage.getItem('scramble-theme');root.dataset.theme=saved||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');}catch(e){root.dataset.theme='dark';}sync();b.addEventListener('click',function(){root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('scramble-theme',root.dataset.theme);}catch(e){}sync();});var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;document.getElementById('jumpDown').addEventListener('click',function(){scrollTo({top:document.documentElement.scrollHeight,behavior:reduced?'auto':'smooth'});});document.getElementById('jumpUp').addEventListener('click',function(){scrollTo({top:0,behavior:reduced?'auto':'smooth'});});})();</script></body></html>
