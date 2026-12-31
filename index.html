@@ -74,7 +74,7 @@ html[data-theme="light"] .choice,html[data-theme="light"] input{background:#eef3
 <footer>Built by Suhaimi Bin Zainal Shah · AI Benar Advisory · <a href="https://aibenar.dev">aibenar.dev</a> · Evidence-based, cite or stay silent.</footer>
 <button class="jump" id="jumpDown" type="button" aria-label="Jump to bottom" title="Jump to bottom"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button><button class="jump" id="jumpUp" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><script src="game.js"></script>
 <script>
-const roles=[["President","Decides, owns risk, asks what happens if we wait"],["National Security Advisor","Runs the room, forces options and deadlines"],["Intelligence Director","Owns uncertainty, sources, China assessment"],["Frontier Lab CEO A","Speed, talent, competitor pressure"],["Frontier Lab CEO B","Safety case, model security, charter terms"],["Verification Lead","Compute accounting, inspections, satellites, export data"],["China Envoy","BATNA, carrots, sticks, trust conditions"],["Congress / Public Voice","Legitimacy, law, panic, markets"],["Safety Research Lead","Alignment time bought, evals, control measures"],["Allied Ambassador","Coalition, standards, shared verification"]];
+const roles=[["President","Decides, owns risk, asks what happens if we wait"],["National Security Advisor","Runs the room, forces options and deadlines"],["Intelligence Director","Owns uncertainty, sources, China assessment"],["Frontier Lab CEO A","Speed, talent, competitor pressure"],["Frontier Lab CEO B","Safety case, model security, charter terms"],["Verification Lead","Compute accounting, inspections, satellites, export data"],["China Envoy","BATNA, carrots, sticks, trust conditions"],["Congress / Public Voice","Legitimacy, law, panic, markets"],["Safety Research Lead","Alignment time bought, evals, control measures, resilience across critical sectors (Kapoor and Narayanan, Knight Institute)"],["Allied Ambassador","Coalition, standards, shared verification"]];
 document.getElementById('roleGrid').innerHTML=roles.map(r=>`<div class="card"><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -89,7 +89,7 @@ const {meters,steps}=play(game.picks),n=steps.length,over=n===ROUNDS.length,r=RO
 $('game').style.display='block';$('shownSeed').textContent=game.seed;
 $('day').textContent=over?'Debrief':`Round ${n+1} of ${ROUNDS.length}`;
 $('title').textContent=over?'Debrief: did you buy time worth having?':r.title;
-$('inject').textContent=over?'Compare meters, revisit definitions, BATNAs, verification trust, and Phase 0 work. No score settles whether pacing was right.':r.inject;
+$('inject').textContent=over?`Hidden world revealed: ${hiddenWorld(game.seed)==='real'?'the signal was real':'it was a false alarm'}. Compare meters, revisit definitions, BATNAs, verification trust, and Phase 0 work. No score settles whether pacing was right.`:r.inject;
 $('note').innerHTML=over?'':`<span class="tag">${r.note.kind}</span>`+(r.note.url?`${esc(r.note.text)} <a href="${r.note.url}">${esc(r.note.link)}</a>. ${esc(r.note.after)}`:'');
 $('last').textContent=n?`You chose: ${steps[n-1].choice}. ${effects(steps[n-1])}.`:'';
 $('meters').innerHTML=METERS.map((m,k)=>`<div class="meter"><strong>${m}: ${meters[k]}</strong><div class="small">${k===3?'Lower is better':'Higher is better'}</div><div class="bar" role="meter" aria-label="${m}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${meters[k]}"><div class="fill" style="width:${meters[k]}%;background:${k===3?'var(--red)':'var(--blue)'}"></div></div></div>`).join('');
@@ -103,7 +103,7 @@ if(game&&game.picks.length&&game.picks.length<ROUNDS.length&&!confirm('Start aga
 const seed=$('seed').value.trim()||String(Math.floor(1000+Math.random()*9000));
 game={seed,order:orders(seed),picks:[]};save();render(true)}
 try{const old=JSON.parse(sessionStorage.getItem(KEY));
-if(old&&typeof old.seed==='string'&&Array.isArray(old.picks)&&old.picks.length<=ROUNDS.length&&old.picks.every(p=>[0,1,2].includes(p))){game={seed:old.seed,order:orders(old.seed),picks:old.picks};render()}}catch{}
+if(old&&typeof old.seed==='string'&&Array.isArray(old.picks)&&old.picks.length<=ROUNDS.length&&old.picks.every((p,i)=>Number.isInteger(p)&&p>=0&&p<ROUNDS[i].options.length)){game={seed:old.seed,order:orders(old.seed),picks:old.picks};render()}}catch{}
 
 const FIELDS=['Can detect','Misses','False alarms','Time to set up','Intrusiveness','Readiness'];
 const tools=[
