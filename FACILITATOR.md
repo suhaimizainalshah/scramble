@@ -66,6 +66,12 @@ DAP means Deployment context, Affordances and Permissions. It focuses on extrins
 
 Facilitator prompt: before debating model intentions, name the deployment context, affordances and permissions you would restrict first.
 
+## Automation-level lens
+
+Use Epoch AI’s AL0 to AL5 scale as reported by Anthropic Institute. AL2 assists, AL3 collaborates, AL4 leads with human approval, AL5 is autonomous. Anthropic reported AL4 on 26% of R&D tasks in August 2026 and AL5 on none, self-measured.
+
+Facilitator prompt: if most lab R&D reaches AL4, does human approval still provide real oversight, or does it become a rubber stamp? What evidence would tell you which?
+
 ## Verification toolkit and calculator
 
 - From Day 7, let the Verification Lead pick two toolkit cards. Ask what the pair would still miss.
