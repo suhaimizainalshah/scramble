@@ -21,17 +21,19 @@ const ROUNDS = [
     note: { kind: 'Assessment', text: 'The 99% point is from a reader comment by Scott Alexander, 27 August 2026, on',
       link: 'Peter Wildeford’s article', url: 'https://blog.peterwildeford.com/p/the-scramble-getting-in-position',
       after: 'The rest is invented for the game.' },
-    inject: 'Recursive self-improvement is a spectrum. Labs claim partial automation already. 99% automation would evade a binary ban.',
+    inject: 'Recursive self-improvement is a spectrum. Labs claim partial automation already. 99% automation would evade a binary ban. A lab splits one training programme into staged continuations, each below the reporting threshold.',
     options: [
       ['Define thresholds by capability + compute + autonomy', [3, -3, 8, -4]],
       ['Ban full automation only', [6, 2, -3, 5]],
-      ['Let each lab define it', [-4, 7, -6, 8]]] },
+      ['Let each lab define it', [-4, 7, -6, 8]],
+      ['Aggregate total compute across all stages and continuations of one model; splitting to stay under a limit is itself a flag', [1, -5, 9, -5]]] },
   { title: 'Day 5: Pacing Charter', note: INVENTED,
     inject: 'Labs will sign if rivals are verified. Voluntary, with carrots and sticks. Model security and eval access are contested.',
     options: [
       ['Mutual verification + government inspection', [2, -8, 10, -6]],
       ['Voluntary pledge, self-report only', [7, 3, -5, 5]],
-      ['Compel by executive order, no consultation', [-7, -3, 8, -14]]] },
+      ['Compel by executive order, no consultation', [-7, -3, 8, -14]],
+      ['Resilience first: fund defence, audits and incident response across critical sectors', [5, 1, 4, -3]]] },
   { title: 'Day 7: China', note: INVENTED,
     inject: 'Beijing denies a hidden data centre. Satellite thermal signals are ambiguous. Distillation may close the gap.',
     options: [
@@ -47,8 +49,9 @@ const ROUNDS = [
       ['Deploy scrappy verification, build fancy later', [-4, -3, 9, -6]],
       ['Wait for high-assurance hardware mechanisms', [3, 4, -6, 7]],
       ['Trust lab attestations alone', [8, 3, 2, 3]]] },
-  { title: 'Day 11: Time bought', note: INVENTED,
-    inject: 'Interim deal holds, barely. Safety teams want compute redirected. Compute stockpiles grow: overhang risk.',
+  { title: 'Day 11: Time bought',
+    note: { kind: 'Assessment', text: 'Compute overhang can make a later intelligence explosion faster if a deal breaks down, according to', link: 'Tom Davidson, “Plan A’s problem with dry tinder”', url: 'https://newsletter.forethought.org/p/plan-as-problem-with-dry-tinder', after: 'The timing and meter effects are invented for the game.' },
+    inject: 'Interim deal holds, barely. Safety teams want compute redirected. Compute stockpiles grow: overhang risk. Assessment: dry tinder means paused software plus growing compute can speed a later explosion if the deal fails.',
     options: [
       ['Redirect compute to safety + cap stockpiles', [3, -9, 6, -9]],
       ['Stop all usage, safety included', [-5, -13, 7, -14]],
@@ -98,6 +101,7 @@ function orders(seed) {
 }
 
 // Replay a game from its picks, so undo and refresh need nothing else saved.
+function hiddenWorld(seed) { return random(`world:${seed}`)() < 0.5 ? 'real' : 'false-alarm'; }
 function play(picks) {
   let meters = [...START];
   const steps = picks.map((pick, r) => {
@@ -137,5 +141,5 @@ function spread(inputs) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { METERS, START, ROUNDS, orders, play, total, best, trainingCompute, chipCeiling, spread };
+  module.exports = { METERS, START, ROUNDS, orders, hiddenWorld, play, total, best, trainingCompute, chipCeiling, spread };
 }
