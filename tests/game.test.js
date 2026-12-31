@@ -6,11 +6,10 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const g = require('../game.js');
 
-const games = Array.from({ length: 3 ** 7 }, (_, n) =>
-  g.ROUNDS.map((_, r) => Math.floor(n / 3 ** r) % 3));
+const counts=g.ROUNDS.map(r=>r.options.length); const games=Array.from({length:counts.reduce((a,b)=>a*b,1)},(_,n)=>counts.map(c=>{const x=n%c;n=Math.floor(n/c);return x;}));
 
-test('all 2,187 games finish with every meter from 0 to 100', () => {
-  assert.equal(games.length, 2187);
+test('all exhaustive games finish with every meter from 0 to 100', () => {
+  assert.equal(games.length, counts.reduce((a,b)=>a*b,1));
   for (const picks of games) {
     const { meters, steps } = g.play(picks);
     assert.equal(steps.length, 7);
@@ -28,7 +27,7 @@ test('no option is as good or better than another on every meter', () => {
 });
 
 test('one written position is not best in more than half the rounds', () => {
-  const places = [0, 0, 0];
+  const places = [0, 0, 0, 0];
   for (const { options } of g.ROUNDS) places[g.best(options)]++;
   assert.ok(Math.max(...places) <= 3, places.join());
 });
@@ -38,9 +37,9 @@ test('the same seed gives the same order, and no position is the answer', () => 
   for (let seed = 0; seed < 1000; seed++) {
     const order = g.orders(seed);
     assert.deepEqual(order, g.orders(String(seed)));
-    const places = [0, 0, 0];
+    const places = [0, 0, 0, 0];
     order.forEach((o, r) => {
-      assert.deepEqual([...o].sort(), [0, 1, 2]);
+      assert.deepEqual([...o].sort((a,b)=>a-b), g.ROUNDS[r].options.map((_,i)=>i));
       places[o.indexOf(g.best(g.ROUNDS[r].options))]++;
     });
     assert.ok(Math.max(...places) <= 3);
@@ -82,3 +81,5 @@ test('page, README and guide give the same roles and players', () => {
   const roles = read('index.html').match(/const roles=(\[\[.*?\]\]);/s)[1];
   assert.equal(JSON.parse(roles).length, 10);
 });
+
+test('hidden world is deterministic by seed',()=>{assert.equal(g.hiddenWorld(1000),g.hiddenWorld('1000'));assert.ok(['real','false-alarm'].includes(g.hiddenWorld(1001)));});
